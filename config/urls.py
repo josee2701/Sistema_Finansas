@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.urls import path, include
 from django.contrib.auth import views as auth_views
 
-admin.site.site_header = "Finanzas Personales — Admin"
+admin.site.site_header = "config Personales — Admin"
 admin.site.site_title = "Admin"
 admin.site.index_title = "Panel de Administración"
 

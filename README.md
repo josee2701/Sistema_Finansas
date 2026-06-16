@@ -58,14 +58,14 @@ Panel de administración: **http://127.0.0.1:8000/admin**
 ## Estructura del proyecto
 
 ```
-finanzas_personales/
+config_personales/
 │
 ├── manage.py                    # Comando principal de Django
 ├── requirements.txt             # Dependencias Python
 ├── .env                         # Variables de entorno (no subir a Git)
 ├── db.sqlite3                   # Base de datos SQLite
 │
-├── finanzas/                    # Configuración del proyecto Django
+├── config/                    # Configuración del proyecto Django
 │   ├── settings.py              # Ajustes globales (BD, apps, API keys)
 │   ├── urls.py                  # Enrutador principal
 │   └── wsgi.py                  # Punto de entrada WSGI

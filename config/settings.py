@@ -31,7 +31,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',     # Sistema de mensajes flash
     'django.contrib.staticfiles',  # Archivos estáticos
     'django.contrib.humanize',     # Filtros humanize para números
-    'core',                        # Nuestra app principal de finanzas
+    'core',                        # Nuestra app principal de config
 ]
 
 MIDDLEWARE = [
@@ -44,7 +44,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ROOT_URLCONF = 'finanzas.urls'
+ROOT_URLCONF = 'config.urls'
 
 TEMPLATES = [
     {
@@ -63,7 +63,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = 'finanzas.wsgi.application'
+WSGI_APPLICATION = 'config.wsgi.application'
 
 # ========================
 # BASE DE DATOS

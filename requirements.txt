@@ -1,5 +1,5 @@
 # =============================================
-# Dependencias del Sistema de Finanzas Personales
+# Dependencias del Sistema de config Personales
 # =============================================
 # Instalar con: pip install -r requirements.txt
 

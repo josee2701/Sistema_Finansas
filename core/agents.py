@@ -28,7 +28,7 @@ class AgenteModelo:
     """
     Sub-agente 1: habla exclusivamente con la API de IA (Groq).
     Usa Llama 3.3 70B — uno de los mejores modelos abiertos, gratis en Groq.
-    No conoce nada de finanzas; solo envía prompts y devuelve texto.
+    No conoce nada de config; solo envía prompts y devuelve texto.
     """
 
     MODELO = "llama-3.3-70b-versatile"
@@ -228,7 +228,7 @@ Reglas: usa palabras cotidianas, da cifras específicas en pesos colombianos, s�
 
         encabezado = (
             "---\n"
-            "### Análisis Multi-Agente — Finanzas Personales\n\n"
+            "### Análisis Multi-Agente — config Personales\n\n"
             f"{emoji} **Salud financiera: {metricas['salud']}**\n"
             f"• Gastos vs Ingresos: **{metricas['ratio_gastos']:.1f}%** "
             f"(ideal < 70%)\n"

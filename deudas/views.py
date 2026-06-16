@@ -26,7 +26,7 @@ class DeudaCreateView(UsuarioFilterMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.usuario = self.request.user
-        messages.success(self.request, 'Deuda registrada correctamente.')
+        messages.success(self.request, '✓ Deuda registrada correctamente.')
         return super().form_valid(form)
 
 
@@ -38,7 +38,7 @@ class DeudaUpdateView(UsuarioFilterMixin, UpdateView):
     cancel_url = reverse_lazy('deudas:deuda-list')
 
     def form_valid(self, form):
-        messages.success(self.request, 'Deuda actualizada.')
+        messages.success(self.request, '✓ Deuda actualizada.')
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
@@ -60,5 +60,5 @@ class DeudaDeleteView(UsuarioFilterMixin, DeleteView):
         return ctx
 
     def form_valid(self, form):
-        messages.success(self.request, 'Deuda eliminada.')
+        messages.success(self.request, '✓ Deuda eliminada.')
         return super().form_valid(form)

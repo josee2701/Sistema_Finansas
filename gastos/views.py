@@ -31,7 +31,7 @@ class GastoFijoCreateView(UsuarioFilterMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.usuario = self.request.user
-        messages.success(self.request, 'Gasto fijo registrado correctamente.')
+        messages.success(self.request, '✓ Gasto fijo registrado correctamente.')
         return super().form_valid(form)
 
 
@@ -43,7 +43,7 @@ class GastoFijoUpdateView(UsuarioFilterMixin, UpdateView):
     cancel_url = reverse_lazy('gastos:gasto-fijo-list')
 
     def form_valid(self, form):
-        messages.success(self.request, 'Gasto fijo actualizado.')
+        messages.success(self.request, '✓ Gasto fijo actualizado.')
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
@@ -68,7 +68,7 @@ class GastoFijoDeleteView(UsuarioFilterMixin, DeleteView):
         return ctx
 
     def form_valid(self, form):
-        messages.success(self.request, 'Gasto fijo eliminado.')
+        messages.success(self.request, '✓ Gasto fijo eliminado.')
         return super().form_valid(form)
 
 
@@ -96,7 +96,7 @@ class GastoGeneralCreateView(UsuarioFilterMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.usuario = self.request.user
-        messages.success(self.request, 'Gasto variable registrado.')
+        messages.success(self.request, '✓ Gasto variable registrado.')
         return super().form_valid(form)
 
 
@@ -108,7 +108,7 @@ class GastoGeneralUpdateView(UsuarioFilterMixin, UpdateView):
     cancel_url = reverse_lazy('gastos:gasto-list')
 
     def form_valid(self, form):
-        messages.success(self.request, 'Gasto actualizado.')
+        messages.success(self.request, '✓ Gasto actualizado.')
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
@@ -133,5 +133,5 @@ class GastoGeneralDeleteView(UsuarioFilterMixin, DeleteView):
         return ctx
 
     def form_valid(self, form):
-        messages.success(self.request, 'Gasto eliminado.')
+        messages.success(self.request, '✓ Gasto eliminado.')
         return super().form_valid(form)

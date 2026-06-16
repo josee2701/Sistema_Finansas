@@ -31,7 +31,7 @@ class IngresoFijoCreateView(UsuarioFilterMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.usuario = self.request.user
-        messages.success(self.request, 'Ingreso fijo registrado correctamente.')
+        messages.success(self.request, '✓ Ingreso fijo registrado correctamente.')
         return super().form_valid(form)
 
 
@@ -43,7 +43,7 @@ class IngresoFijoUpdateView(UsuarioFilterMixin, UpdateView):
     cancel_url = reverse_lazy('ingresos:ingreso-fijo-list')
 
     def form_valid(self, form):
-        messages.success(self.request, 'Ingreso fijo actualizado.')
+        messages.success(self.request, '✓ Ingreso fijo actualizado.')
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
@@ -69,7 +69,7 @@ class IngresoFijoDeleteView(UsuarioFilterMixin, DeleteView):
         return ctx
 
     def form_valid(self, form):
-        messages.success(self.request, 'Ingreso fijo eliminado.')
+        messages.success(self.request, '✓ Ingreso fijo eliminado.')
         return super().form_valid(form)
 
 
@@ -97,7 +97,7 @@ class IngresoCreateView(UsuarioFilterMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.usuario = self.request.user
-        messages.success(self.request, 'Ingreso adicional registrado.')
+        messages.success(self.request, '✓ Ingreso adicional registrado.')
         return super().form_valid(form)
 
 
@@ -109,7 +109,7 @@ class IngresoUpdateView(UsuarioFilterMixin, UpdateView):
     cancel_url = reverse_lazy('ingresos:ingreso-list')
 
     def form_valid(self, form):
-        messages.success(self.request, 'Ingreso actualizado.')
+        messages.success(self.request, '✓ Ingreso actualizado.')
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
@@ -134,5 +134,5 @@ class IngresoDeleteView(UsuarioFilterMixin, DeleteView):
         return ctx
 
     def form_valid(self, form):
-        messages.success(self.request, 'Ingreso eliminado.')
+        messages.success(self.request, '✓ Ingreso eliminado.')
         return super().form_valid(form)

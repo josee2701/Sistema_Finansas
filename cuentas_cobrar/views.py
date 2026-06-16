@@ -26,7 +26,7 @@ class CuentaPorCobrarCreateView(UsuarioFilterMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.usuario = self.request.user
-        messages.success(self.request, 'Cuenta por cobrar registrada.')
+        messages.success(self.request, '✓ Cuenta por cobrar registrada.')
         return super().form_valid(form)
 
 
@@ -38,7 +38,7 @@ class CuentaPorCobrarUpdateView(UsuarioFilterMixin, UpdateView):
     cancel_url = reverse_lazy('cuentas_cobrar:cuenta-cobrar-list')
 
     def form_valid(self, form):
-        messages.success(self.request, 'Cuenta por cobrar actualizada.')
+        messages.success(self.request, '✓ Cuenta por cobrar actualizada.')
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
@@ -63,5 +63,5 @@ class CuentaPorCobrarDeleteView(UsuarioFilterMixin, DeleteView):
         return ctx
 
     def form_valid(self, form):
-        messages.success(self.request, 'Cuenta por cobrar eliminada.')
+        messages.success(self.request, '✓ Cuenta por cobrar eliminada.')
         return super().form_valid(form)

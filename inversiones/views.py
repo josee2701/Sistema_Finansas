@@ -35,7 +35,7 @@ class InversionCreateView(UsuarioFilterMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.usuario = self.request.user
-        messages.success(self.request, 'Inversión registrada correctamente.')
+        messages.success(self.request, '✓ Inversión registrada correctamente.')
         return super().form_valid(form)
 
 
@@ -47,7 +47,7 @@ class InversionUpdateView(UsuarioFilterMixin, UpdateView):
     cancel_url = reverse_lazy('inversiones:inversion-list')
 
     def form_valid(self, form):
-        messages.success(self.request, 'Inversión actualizada.')
+        messages.success(self.request, '✓ Inversión actualizada.')
         return super().form_valid(form)
 
     def get_context_data(self, **kwargs):
@@ -69,5 +69,5 @@ class InversionDeleteView(UsuarioFilterMixin, DeleteView):
         return ctx
 
     def form_valid(self, form):
-        messages.success(self.request, 'Inversión eliminada.')
+        messages.success(self.request, '✓ Inversión eliminada.')
         return super().form_valid(form)

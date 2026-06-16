@@ -12,5 +12,5 @@ class RegistroView(FormView):
 
     def form_valid(self, form):
         form.save()
-        messages.success(self.request, 'Cuenta creada. Ahora puedes iniciar sesión.')
+        messages.success(self.request, '✓ Cuenta creada. Ahora puedes iniciar sesión.')
         return super().form_valid(form)

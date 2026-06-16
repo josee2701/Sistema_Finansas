@@ -39,7 +39,7 @@ class ImportarExcelView(LoginRequiredMixin, View):
                 msgs.append(f"{conteo['deudas']} deuda(s)")
             if conteo['cuentas_cobrar']:
                 msgs.append(f"{conteo['cuentas_cobrar']} cuenta(s) por cobrar")
-            messages.success(request, f"Importación exitosa: {', '.join(msgs) or '0 registros'}.")
+            messages.success(request, f"✓ Importación exitosa: {', '.join(msgs) or '0 registros'}.")
             return redirect('tablero:dashboard')
 
         # ── Preview (primer paso: subir archivo) ─────────────

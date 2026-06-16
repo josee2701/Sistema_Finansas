@@ -1,0 +1,52 @@
+# Claude Code y artefactos de IA — NO se suben (repo público)
+.claude/
+resumen_finanzas_fer.md
+CLAUDE.md
+
+# Documentación interna de diseño (solo local)
+docs/
+# Entorno virtual
+venv/
+.venv/
+env/
+
+# Variables de entorno (contienen claves secretas)
+.env
+.env.local
+.env.*.local
+
+# Base de datos
+db.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# Migraciones compiladas (los .py de migraciones sí se suben, los .pyc no)
+core/migrations/__pycache__/
+
+# Django
+*.log
+local_settings.py
+staticfiles/
+mediafiles/
+media/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Playwright MCP (logs y snapshots de sesiones de automatización)
+.playwright-mcp/
+
+# Claude Code internal
+.claude/settings.local.json

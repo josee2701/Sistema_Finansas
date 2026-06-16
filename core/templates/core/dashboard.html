@@ -1,0 +1,467 @@
+{% extends 'core/base.html' %}
+{% load humanize %}
+
+{% block title %}Dashboard — Finanzas Personales{% endblock %}
+
+{% block content %}
+
+<!-- Encabezado + Selector de Mes -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+    <div>
+        <h1 class="text-2xl font-bold text-gray-900">Dashboard Financiero</h1>
+        <p class="text-sm text-gray-500 mt-0.5">Resumen de <strong>{{ mes_nombre }}</strong></p>
+    </div>
+
+    <form method="GET" class="flex items-center gap-2">
+        <select name="mes" class="px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            {% for num, nombre in meses %}
+            <option value="{{ num }}" {% if num == mes_actual %}selected{% endif %}>{{ nombre }}</option>
+            {% endfor %}
+        </select>
+        <select name="anio" class="px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            {% for anio in anios %}
+            <option value="{{ anio }}" {% if anio == anio_actual %}selected{% endif %}>{{ anio }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">Ver</button>
+    </form>
+</div>
+
+
+<!-- Tarjetas Métricas -->
+<div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
+
+    <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide">Total Ingresos</p>
+            <span class="text-xl">📥</span>
+        </div>
+        <p class="text-2xl font-bold text-green-600">${{ resumen.total_ingresos|floatformat:0|intcomma }}</p>
+        <div class="mt-2 space-y-0.5">
+            <p class="text-xs text-gray-400">Fijos: ${{ resumen.total_ingresos_fijos|floatformat:0|intcomma }}</p>
+            <p class="text-xs text-gray-400">Adicionales: ${{ resumen.total_ingresos_adicionales|floatformat:0|intcomma }}</p>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide">Total Gastos</p>
+            <span class="text-xl">📤</span>
+        </div>
+        <p class="text-2xl font-bold text-orange-500">${{ resumen.total_gastos|floatformat:0|intcomma }}</p>
+        <div class="mt-2 space-y-0.5">
+            <p class="text-xs text-gray-400">Fijos: ${{ resumen.total_gastos_fijos|floatformat:0|intcomma }}</p>
+            <p class="text-xs text-gray-400">Variables: ${{ resumen.total_gastos_variables|floatformat:0|intcomma }}</p>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide">Cuotas Deudas</p>
+            <span class="text-xl">💳</span>
+        </div>
+        <p class="text-2xl font-bold text-red-600">${{ resumen.total_cuotas|floatformat:0|intcomma }}</p>
+        <p class="text-xs text-gray-400 mt-2">Suma cuotas mensuales activas</p>
+    </div>
+
+    <div class="rounded-xl border p-5 shadow-sm
+                {% if resumen.saldo_disponible < 0 %}bg-red-50 border-red-200{% else %}bg-blue-50 border-blue-200{% endif %}">
+        <div class="flex items-center justify-between mb-2">
+            <p class="text-xs font-semibold uppercase tracking-wide
+                      {% if resumen.saldo_disponible < 0 %}text-red-500{% else %}text-blue-500{% endif %}">
+                Saldo Disponible
+            </p>
+            <span class="text-xl">{% if resumen.saldo_disponible < 0 %}⚠️{% else %}✅{% endif %}</span>
+        </div>
+        <p class="text-2xl font-bold {% if resumen.saldo_disponible < 0 %}text-red-700{% else %}text-blue-700{% endif %}">
+            ${{ resumen.saldo_disponible|floatformat:0|intcomma }}
+        </p>
+        <p class="text-xs mt-2 {% if resumen.saldo_disponible < 0 %}text-red-400{% else %}text-blue-400{% endif %}">
+            Ingresos − Gastos − Cuotas
+        </p>
+    </div>
+
+</div>
+
+
+<!-- Gráfica de Torta + Ingresos Fijos -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+
+    <!-- Gráfica de gastos por categoría -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+        <div class="px-5 py-4 border-b border-gray-100">
+            <h2 class="font-semibold text-gray-700 text-sm">Distribución de Gastos</h2>
+            <p class="text-xs text-gray-400 mt-0.5">Gastos fijos + variables + cuotas de {{ mes_nombre }}</p>
+        </div>
+        <div class="p-5 flex items-center justify-center" style="min-height:260px;">
+            {% if resumen.datos_grafica.labels %}
+            <canvas id="graficaTorta" style="max-height:240px;"></canvas>
+            {% else %}
+            <div class="text-center text-gray-400">
+                <p class="text-3xl mb-2">📊</p>
+                <p class="text-sm">Sin gastos registrados para graficar</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Ingresos Fijos -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+            <div>
+                <h2 class="font-semibold text-gray-700 text-sm">Ingresos Fijos Mensuales</h2>
+                <p class="text-xs text-gray-400 mt-0.5">Se aplican automáticamente cada mes</p>
+            </div>
+            <a href="{% url 'core:ingreso-fijo-create' %}" class="text-xs font-medium text-green-600 hover:text-green-700">+ Nuevo</a>
+        </div>
+        {% if ingresos_fijos %}
+        <div class="divide-y divide-gray-50">
+            {% for ingreso in ingresos_fijos %}
+            <div class="flex items-center justify-between px-5 py-3">
+                <div>
+                    <p class="text-sm font-medium text-gray-800">{{ ingreso.nombre }}</p>
+                    <p class="text-xs text-gray-400">Día {{ ingreso.dia_del_mes }} de cada mes</p>
+                </div>
+                <span class="text-sm font-semibold text-green-600">${{ ingreso.monto|floatformat:0|intcomma }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="px-5 py-3 border-t border-gray-50">
+            <a href="{% url 'core:ingreso-fijo-list' %}" class="text-xs text-gray-400 hover:text-blue-600">Administrar ingresos fijos →</a>
+        </div>
+        {% else %}
+        <div class="text-center py-8 text-gray-400">
+            <p class="text-3xl mb-2">🔄</p>
+            <p class="text-sm">Sin ingresos fijos configurados</p>
+            <a href="{% url 'core:ingreso-fijo-create' %}" class="text-green-600 text-xs hover:underline mt-1 inline-block">Agregar ingreso fijo</a>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+
+<!-- Gastos Fijos + Ingresos Adicionales -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+
+    <!-- Gastos Fijos -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+            <div>
+                <h2 class="font-semibold text-gray-700 text-sm">Gastos Fijos Mensuales</h2>
+                <p class="text-xs text-gray-400 mt-0.5">Se aplican automáticamente cada mes</p>
+            </div>
+            <a href="{% url 'core:gasto-fijo-create' %}" class="text-xs font-medium text-orange-600 hover:text-orange-700">+ Nuevo</a>
+        </div>
+        {% if gastos_fijos %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="bg-gray-50 text-xs text-gray-400 uppercase">
+                        <th class="text-left px-5 py-3 font-medium">Concepto</th>
+                        <th class="text-left px-5 py-3 font-medium">Categoría</th>
+                        <th class="text-right px-5 py-3 font-medium">Monto</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50">
+                    {% for gasto in gastos_fijos %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-5 py-3 text-gray-700">{{ gasto.nombre }}</td>
+                        <td class="px-5 py-3 text-gray-400 text-xs">{{ gasto.get_categoria_display }}</td>
+                        <td class="px-5 py-3 text-right font-semibold text-orange-500">${{ gasto.monto|floatformat:0|intcomma }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="px-5 py-3 border-t border-gray-50">
+            <a href="{% url 'core:gasto-fijo-list' %}" class="text-xs text-gray-400 hover:text-blue-600">Ver todos los gastos fijos →</a>
+        </div>
+        {% else %}
+        <div class="text-center py-8 text-gray-400">
+            <p class="text-3xl mb-2">🔄</p>
+            <p class="text-sm">Sin gastos fijos configurados</p>
+            <a href="{% url 'core:gasto-fijo-create' %}" class="text-orange-600 text-xs hover:underline mt-1 inline-block">Agregar gasto fijo</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Ingresos Adicionales del mes -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+            <div>
+                <h2 class="font-semibold text-gray-700 text-sm">Ingresos Adicionales — {{ mes_nombre }}</h2>
+                <p class="text-xs text-gray-400 mt-0.5">Ingresos extra puntuales del mes</p>
+            </div>
+            <a href="{% url 'core:ingreso-create' %}" class="text-xs font-medium text-green-600 hover:text-green-700">+ Registrar</a>
+        </div>
+        {% if ingresos_adicionales %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="bg-gray-50 text-xs text-gray-400 uppercase">
+                        <th class="text-left px-5 py-3 font-medium">Origen</th>
+                        <th class="text-right px-5 py-3 font-medium">Monto</th>
+                        <th class="text-right px-5 py-3 font-medium">Fecha</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-50">
+                    {% for ingreso in ingresos_adicionales %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-5 py-3 text-gray-700">{{ ingreso.origen }}</td>
+                        <td class="px-5 py-3 text-right font-semibold text-green-600">${{ ingreso.monto|floatformat:0|intcomma }}</td>
+                        <td class="px-5 py-3 text-right text-gray-400">{{ ingreso.fecha_ingreso|date:"d/m" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="px-5 py-3 border-t border-gray-50">
+            <a href="{% url 'core:ingreso-list' %}" class="text-xs text-gray-400 hover:text-blue-600">Ver todos →</a>
+        </div>
+        {% else %}
+        <div class="text-center py-8 text-gray-400">
+            <p class="text-3xl mb-2">📭</p>
+            <p class="text-sm">Sin ingresos adicionales este mes</p>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+
+<!-- Gastos Variables del mes -->
+{% if gastos_variables %}
+<div class="bg-white rounded-xl border border-gray-200 shadow-sm mb-8">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+        <h2 class="font-semibold text-gray-700 text-sm">Gastos Variables — {{ mes_nombre }}</h2>
+        <a href="{% url 'core:gasto-create' %}" class="text-xs font-medium text-orange-600 hover:text-orange-700">+ Registrar</a>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="bg-gray-50 text-xs text-gray-400 uppercase">
+                    <th class="text-left px-5 py-3 font-medium">Concepto</th>
+                    <th class="text-left px-5 py-3 font-medium">Categoría</th>
+                    <th class="text-right px-5 py-3 font-medium">Monto</th>
+                    <th class="text-right px-5 py-3 font-medium">Fecha</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                {% for gasto in gastos_variables %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-5 py-3 text-gray-700">{{ gasto.nombre }}</td>
+                    <td class="px-5 py-3 text-gray-400 text-xs">{{ gasto.get_categoria_display }}</td>
+                    <td class="px-5 py-3 text-right font-semibold text-orange-500">${{ gasto.monto|floatformat:0|intcomma }}</td>
+                    <td class="px-5 py-3 text-right text-gray-400">{{ gasto.fecha_de_pago|date:"d/m" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="px-5 py-3 border-t border-gray-50">
+        <a href="{% url 'core:gasto-list' %}" class="text-xs text-gray-400 hover:text-blue-600">Ver todos los gastos variables →</a>
+    </div>
+</div>
+{% endif %}
+
+
+<!-- Deudas Activas -->
+{% if deudas_activas %}
+<div class="bg-white rounded-xl border border-gray-200 shadow-sm mb-8">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+        <h2 class="font-semibold text-gray-700 text-sm">Deudas Activas</h2>
+        <a href="{% url 'core:deuda-list' %}" class="text-xs text-gray-400 hover:text-blue-600">Administrar →</a>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="bg-gray-50 text-xs text-gray-400 uppercase">
+                    <th class="text-left px-5 py-3 font-medium">Entidad</th>
+                    <th class="text-right px-5 py-3 font-medium">Cuota/mes</th>
+                    <th class="text-right px-5 py-3 font-medium">Tasa M.</th>
+                    <th class="text-right px-5 py-3 font-medium">Cuotas pend.</th>
+                    <th class="text-right px-5 py-3 font-medium">Total restante</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                {% for deuda in deudas_activas %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-5 py-3 font-medium text-gray-800">{{ deuda.entidad }}</td>
+                    <td class="px-5 py-3 text-right font-semibold text-red-600">${{ deuda.cuota_mensual|floatformat:0|intcomma }}</td>
+                    <td class="px-5 py-3 text-right text-gray-500">{{ deuda.tasa_interes_mensual }}%</td>
+                    <td class="px-5 py-3 text-right text-gray-500">{{ deuda.cuotas_pendientes }}</td>
+                    <td class="px-5 py-3 text-right font-medium text-gray-700">${{ deuda.total_restante|floatformat:0|intcomma }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+
+<!-- Consejero Financiero IA -->
+<div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 border-b border-gray-100">
+        <div>
+            <h2 class="font-semibold text-gray-700 text-sm">Consejero Financiero IA</h2>
+            <p class="text-xs text-gray-400">Análisis multi-agente con Groq (Llama 3.3 70B · gratuito)</p>
+        </div>
+        <button id="btn-consejo" onclick="obtenerConsejo()"
+                class="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
+            <span id="btn-icon">✨</span>
+            <span id="btn-text">Obtener Consejo</span>
+        </button>
+    </div>
+    <div id="consejo-container" class="p-6">
+        <div class="text-center text-gray-400 py-6">
+            <p class="text-4xl mb-3">🤖</p>
+            <p class="text-sm">Presiona <strong>"Obtener Consejo"</strong> para recibir un análisis personalizado de {{ mes_nombre }}.</p>
+        </div>
+    </div>
+</div>
+
+
+<!-- Scripts -->
+<script>
+// ── Gráfica de Torta ──────────────────────────────────────────
+const graficaData = {{ datos_grafica_json|safe }};
+
+if (graficaData.labels && graficaData.labels.length > 0) {
+    const COLORES = [
+        '#3B82F6','#F97316','#10B981','#EF4444','#8B5CF6',
+        '#F59E0B','#06B6D4','#EC4899','#84CC16','#6366F1'
+    ];
+    const ctx = document.getElementById('graficaTorta');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: graficaData.labels,
+                datasets: [{
+                    data: graficaData.data,
+                    backgroundColor: COLORES.slice(0, graficaData.labels.length),
+                    borderWidth: 2,
+                    borderColor: '#fff',
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { font: { size: 11 }, padding: 12, boxWidth: 14 }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => {
+                                const val = ctx.parsed;
+                                const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                                const pct = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
+                                return ` $${val.toLocaleString('es-CO')} (${pct}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+}
+
+// ── Renderizador de Markdown simple ───────────────────────────
+function inlineHtml(text) {
+    return text
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/`(.*?)`/g, '<code class="bg-gray-100 px-1 rounded text-xs font-mono">$1</code>');
+}
+
+function markdownToHtml(md) {
+    let html = '';
+    let inList = false;
+
+    for (const raw of md.split('\n')) {
+        const line = raw.trim();
+
+        // Regla horizontal
+        if (/^---+$/.test(line)) {
+            if (inList) { html += '</ul>'; inList = false; }
+            html += '<hr class="my-4 border-blue-100">';
+            continue;
+        }
+        // Encabezados
+        if (line.startsWith('### ')) {
+            if (inList) { html += '</ul>'; inList = false; }
+            html += `<h3 class="font-bold text-sm text-gray-800 mt-4 mb-1 flex items-center gap-1">${inlineHtml(line.slice(4))}</h3>`;
+            continue;
+        }
+        if (line.startsWith('## ')) {
+            if (inList) { html += '</ul>'; inList = false; }
+            html += `<h2 class="font-semibold text-base text-gray-800 mt-4 mb-1">${inlineHtml(line.slice(3))}</h2>`;
+            continue;
+        }
+        // Listas con *, - o números (1. 2. 3.)
+        const listMatch = line.match(/^(?:[*\-•]|\d+\.)\s+(.*)/);
+        if (listMatch) {
+            if (!inList) { html += '<ul class="list-none pl-2 space-y-1 mb-2">'; inList = true; }
+            html += `<li class="flex gap-2 text-sm text-gray-700 leading-relaxed"><span class="text-blue-400 flex-shrink-0">•</span><span>${inlineHtml(listMatch[1])}</span></li>`;
+            continue;
+        }
+        // Línea vacía
+        if (line === '') {
+            if (inList) { html += '</ul>'; inList = false; }
+            continue;
+        }
+        // Párrafo normal
+        if (inList) { html += '</ul>'; inList = false; }
+        html += `<p class="mb-2 text-sm text-gray-700 leading-relaxed">${inlineHtml(line)}</p>`;
+    }
+    if (inList) html += '</ul>';
+    return html;
+}
+
+// ── Consejero IA ──────────────────────────────────────────────
+async function obtenerConsejo() {
+    const btn = document.getElementById('btn-consejo');
+    const btnIcon = document.getElementById('btn-icon');
+    const btnText = document.getElementById('btn-text');
+    const container = document.getElementById('consejo-container');
+
+    btn.disabled = true;
+    btnIcon.textContent = '⏳';
+    btnText.textContent = 'Analizando...';
+    container.innerHTML = `<div class="text-center py-10"><p class="text-3xl mb-3 animate-pulse">⏳</p><p class="text-gray-500 text-sm">Los agentes están analizando tus finanzas...</p></div>`;
+
+    try {
+        const response = await fetch('{% url "core:consejo-financiero" %}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+            body: JSON.stringify({ mes: {{ mes_actual }}, anio: {{ anio_actual }} })
+        });
+        const data = await response.json();
+
+        if (data.success) {
+            const html = markdownToHtml(data.consejo);
+            container.innerHTML = `
+                <div class="flex items-start gap-3 p-5 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border border-blue-100">
+                    <span class="text-2xl flex-shrink-0 mt-0.5">🤖</span>
+                    <div class="min-w-0 flex-1">${html}</div>
+                </div>
+                <p class="text-xs text-gray-400 mt-3 text-right">Análisis multi-agente · Groq Llama 3.3 70B · {{ mes_nombre }}</p>`;
+        } else {
+            container.innerHTML = `<div class="p-4 bg-red-50 rounded-lg border border-red-200 text-red-700 text-sm">❌ ${data.error}</div>`;
+        }
+    } catch (error) {
+        container.innerHTML = `<div class="p-4 bg-red-50 rounded-lg border border-red-200 text-red-700 text-sm">❌ Error de conexión: ${error.message}</div>`;
+    } finally {
+        btn.disabled = false;
+        btnIcon.textContent = '✨';
+        btnText.textContent = 'Actualizar Consejo';
+    }
+}
+</script>
+
+{% endblock %}

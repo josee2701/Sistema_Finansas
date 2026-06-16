@@ -1,0 +1,16 @@
+# =============================================
+# Dependencias del Sistema de Finanzas Personales
+# =============================================
+# Instalar con: pip install -r requirements.txt
+
+# Framework web principal
+Django>=4.2,<5.0
+
+# Cargar variables de entorno desde el archivo .env
+python-dotenv>=1.0.0
+
+# SDK de Anthropic para el consejero financiero IA
+anthropic>=0.20.0
+
+# Lectura y escritura de archivos Excel
+openpyxl>=3.1.0

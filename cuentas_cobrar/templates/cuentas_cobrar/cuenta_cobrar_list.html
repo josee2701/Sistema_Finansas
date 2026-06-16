@@ -1,0 +1,87 @@
+{% extends 'comun/base.html' %}
+{% load humanize %}
+
+{% block title %}Cuentas por Cobrar — Finanzas Personales{% endblock %}
+
+{% block content %}
+
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-xl font-bold text-gray-900">Cuentas por Cobrar</h1>
+        <p class="text-sm text-gray-500 mt-0.5">Dinero prestado a familiares o terceros</p>
+    </div>
+    <a href="{% url 'cuentas_cobrar:cuenta-cobrar-create' %}"
+       class="inline-flex items-center gap-1.5 px-4 py-2 bg-purple-600 text-white
+              text-sm font-medium rounded-lg hover:bg-purple-700 transition-colors">
+        + Nueva Cuenta
+    </a>
+</div>
+
+<div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+    {% if cuentas %}
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="bg-gray-50 border-b border-gray-100 text-xs text-gray-400 uppercase">
+                    <th class="text-left px-5 py-3 font-medium">Deudor</th>
+                    <th class="text-right px-5 py-3 font-medium">Monto Prestado</th>
+                    <th class="text-right px-5 py-3 font-medium">Fecha Préstamo</th>
+                    <th class="text-right px-5 py-3 font-medium">Saldo Pendiente</th>
+                    <th class="text-right px-5 py-3 font-medium">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                {% for cuenta in cuentas %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-5 py-3 font-medium text-gray-800">{{ cuenta.deudor }}</td>
+                    <td class="px-5 py-3 text-right text-gray-500">
+                        ${{ cuenta.monto_prestado|floatformat:2|intcomma }}
+                    </td>
+                    <td class="px-5 py-3 text-right text-gray-500">
+                        {{ cuenta.fecha_prestamo|date:"d/m/Y" }}
+                    </td>
+                    <td class="px-5 py-3 text-right font-semibold
+                               {% if cuenta.saldo_pendiente > 0 %}text-purple-600{% else %}text-gray-400{% endif %}">
+                        ${{ cuenta.saldo_pendiente|floatformat:2|intcomma }}
+                    </td>
+                    <td class="px-5 py-3 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <a href="{% url 'cuentas_cobrar:cuenta-cobrar-update' cuenta.pk %}"
+                               class="px-3 py-1 text-xs font-medium text-blue-600 bg-blue-50
+                                      rounded-lg hover:bg-blue-100 transition-colors">
+                                Editar
+                            </a>
+                            <a href="{% url 'cuentas_cobrar:cuenta-cobrar-delete' cuenta.pk %}"
+                               class="px-3 py-1 text-xs font-medium text-red-600 bg-red-50
+                                      rounded-lg hover:bg-red-100 transition-colors">
+                                Eliminar
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="px-5 py-3 border-t border-gray-100">
+        <p class="text-xs text-gray-400">
+            💡 Actualiza el <strong>Saldo Pendiente</strong> manualmente cada vez que la persona te pague algo.
+        </p>
+    </div>
+
+    {% else %}
+    <div class="text-center py-16 text-gray-400">
+        <p class="text-4xl mb-3">🤝</p>
+        <p class="font-medium text-gray-500">Sin cuentas por cobrar registradas</p>
+        <p class="text-sm mt-1">Registra el dinero que le has prestado a otras personas</p>
+        <a href="{% url 'cuentas_cobrar:cuenta-cobrar-create' %}"
+           class="inline-block mt-4 px-4 py-2 bg-purple-600 text-white text-sm font-medium
+                  rounded-lg hover:bg-purple-700 transition-colors">
+            + Registrar Cuenta
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

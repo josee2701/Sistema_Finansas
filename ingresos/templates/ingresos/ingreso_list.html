@@ -1,0 +1,75 @@
+{% extends 'comun/base.html' %}
+{% load humanize %}
+
+{% block title %}Ingresos — Finanzas Personales{% endblock %}
+
+{% block content %}
+
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-xl font-bold text-gray-900">Ingresos Adicionales</h1>
+        <p class="text-sm text-gray-500 mt-0.5">Ingresos puntuales o no recurrentes por mes</p>
+    </div>
+    <a href="{% url 'ingresos:ingreso-create' %}"
+       class="inline-flex items-center gap-1.5 px-4 py-2 bg-green-600 text-white
+              text-sm font-medium rounded-lg hover:bg-green-700 transition-colors">
+        + Nuevo Ingreso
+    </a>
+</div>
+
+<div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+    {% if ingresos %}
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="bg-gray-50 border-b border-gray-100 text-xs text-gray-400 uppercase">
+                    <th class="text-left px-5 py-3 font-medium">Origen</th>
+                    <th class="text-right px-5 py-3 font-medium">Monto</th>
+                    <th class="text-right px-5 py-3 font-medium">Fecha</th>
+                    <th class="text-right px-5 py-3 font-medium">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                {% for ingreso in ingresos %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-5 py-3 font-medium text-gray-800">{{ ingreso.origen }}</td>
+                    <td class="px-5 py-3 text-right font-semibold text-green-600">
+                        ${{ ingreso.monto|floatformat:2|intcomma }}
+                    </td>
+                    <td class="px-5 py-3 text-right text-gray-500">
+                        {{ ingreso.fecha_ingreso|date:"d/m/Y" }}
+                    </td>
+                    <td class="px-5 py-3 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <a href="{% url 'ingresos:ingreso-update' ingreso.pk %}"
+                               class="px-3 py-1 text-xs font-medium text-blue-600 bg-blue-50
+                                      rounded-lg hover:bg-blue-100 transition-colors">
+                                Editar
+                            </a>
+                            <a href="{% url 'ingresos:ingreso-delete' ingreso.pk %}"
+                               class="px-3 py-1 text-xs font-medium text-red-600 bg-red-50
+                                      rounded-lg hover:bg-red-100 transition-colors">
+                                Eliminar
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-16 text-gray-400">
+        <p class="text-4xl mb-3">📭</p>
+        <p class="font-medium text-gray-500">No hay ingresos registrados</p>
+        <p class="text-sm mt-1">Registra tu primer ingreso para comenzar el seguimiento</p>
+        <a href="{% url 'ingresos:ingreso-create' %}"
+           class="inline-block mt-4 px-4 py-2 bg-green-600 text-white text-sm font-medium
+                  rounded-lg hover:bg-green-700 transition-colors">
+            + Registrar Ingreso
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

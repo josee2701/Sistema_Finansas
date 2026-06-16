@@ -1,0 +1,107 @@
+{% extends 'comun/base.html' %}
+{% load humanize %}
+
+{% block title %}Deudas — Finanzas Personales{% endblock %}
+
+{% block content %}
+
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-xl font-bold text-gray-900">Deudas</h1>
+        <p class="text-sm text-gray-500 mt-0.5">
+            Control de pasivos — ordenadas por tasa de interés (mayor a menor)
+        </p>
+    </div>
+    <a href="{% url 'deudas:deuda-create' %}"
+       class="inline-flex items-center gap-1.5 px-4 py-2 bg-red-600 text-white
+              text-sm font-medium rounded-lg hover:bg-red-700 transition-colors">
+        + Nueva Deuda
+    </a>
+</div>
+
+<div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+    {% if deudas %}
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="bg-gray-50 border-b border-gray-100 text-xs text-gray-400 uppercase">
+                    <th class="text-left px-4 py-3 font-medium">Entidad</th>
+                    <th class="text-right px-4 py-3 font-medium">Cuota/mes</th>
+                    <th class="text-right px-4 py-3 font-medium">Tasa mensual</th>
+                    <th class="text-right px-4 py-3 font-medium">Tasa anual</th>
+                    <th class="text-right px-4 py-3 font-medium">Cuotas pend.</th>
+                    <th class="text-right px-4 py-3 font-medium">Total restante</th>
+                    <th class="text-center px-4 py-3 font-medium">Estado</th>
+                    <th class="text-right px-4 py-3 font-medium">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                {% for deuda in deudas %}
+                <tr class="hover:bg-gray-50 {% if not deuda.estado %}opacity-50{% endif %}">
+                    <td class="px-4 py-3 font-medium text-gray-800">{{ deuda.entidad }}</td>
+                    <td class="px-4 py-3 text-right font-semibold
+                               {% if deuda.estado %}text-red-600{% else %}text-gray-400{% endif %}">
+                        ${{ deuda.cuota_mensual|floatformat:2|intcomma }}
+                    </td>
+                    <td class="px-4 py-3 text-right text-gray-600">{{ deuda.tasa_interes_mensual }}%</td>
+                    <td class="px-4 py-3 text-right text-gray-600">{{ deuda.tasa_interes_anual }}%</td>
+                    <td class="px-4 py-3 text-right text-gray-600">{{ deuda.cuotas_pendientes }}</td>
+                    <td class="px-4 py-3 text-right font-medium text-gray-700">
+                        ${{ deuda.total_restante|floatformat:2|intcomma }}
+                    </td>
+                    <td class="px-4 py-3 text-center">
+                        {% if deuda.estado %}
+                        <span class="inline-block px-2 py-0.5 bg-green-100 text-green-700
+                                     text-xs font-medium rounded-full">
+                            Activa
+                        </span>
+                        {% else %}
+                        <span class="inline-block px-2 py-0.5 bg-gray-100 text-gray-500
+                                     text-xs font-medium rounded-full">
+                            Pagada
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <a href="{% url 'deudas:deuda-update' deuda.pk %}"
+                               class="px-3 py-1 text-xs font-medium text-blue-600 bg-blue-50
+                                      rounded-lg hover:bg-blue-100 transition-colors">
+                                Editar
+                            </a>
+                            <a href="{% url 'deudas:deuda-delete' deuda.pk %}"
+                               class="px-3 py-1 text-xs font-medium text-red-600 bg-red-50
+                                      rounded-lg hover:bg-red-100 transition-colors">
+                                Eliminar
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Nota de ayuda -->
+    <div class="px-5 py-3 border-t border-gray-100">
+        <p class="text-xs text-gray-400">
+            💡 Las deudas <strong>Activas</strong> se descuentan automáticamente del Saldo Disponible en el dashboard.
+            Marca como pagada editando la deuda y desmarcando "¿Deuda Activa?".
+        </p>
+    </div>
+
+    {% else %}
+    <div class="text-center py-16 text-gray-400">
+        <p class="text-4xl mb-3">✅</p>
+        <p class="font-medium text-gray-500">Sin deudas registradas</p>
+        <p class="text-sm mt-1">Registra tus créditos, préstamos o tarjetas de crédito</p>
+        <a href="{% url 'deudas:deuda-create' %}"
+           class="inline-block mt-4 px-4 py-2 bg-red-600 text-white text-sm font-medium
+                  rounded-lg hover:bg-red-700 transition-colors">
+            + Registrar Deuda
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

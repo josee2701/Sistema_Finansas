@@ -9,9 +9,17 @@ admin.site.index_title = "Panel de Administración"
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('login/', auth_views.LoginView.as_view(
-        template_name='core/login.html',
+        template_name='usuarios/login.html',
         redirect_authenticated_user=True,
     ), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
-    path('', include('core.urls')),
+    path('', include('tablero.urls')),
+    path('', include('usuarios.urls')),
+    path('', include('ingresos.urls')),
+    path('', include('gastos.urls')),
+    path('', include('deudas.urls')),
+    path('', include('cuentas_cobrar.urls')),
+    path('', include('ahorro.urls')),
+    path('', include('inversiones.urls')),
+    path('', include('importador.urls')),
 ]

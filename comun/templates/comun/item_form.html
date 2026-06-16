@@ -1,0 +1,93 @@
+{% extends 'comun/base.html' %}
+
+{% block title %}{{ titulo }} — Finanzas Personales{% endblock %}
+
+{% block content %}
+
+<div class="max-w-2xl mx-auto">
+
+    <!-- Encabezado con link de retorno -->
+    <div class="flex items-center gap-3 mb-6">
+        <a href="{{ cancel_url }}"
+           class="text-gray-400 hover:text-gray-600 text-sm transition-colors">
+            ← Volver
+        </a>
+        <span class="text-gray-300">/</span>
+        <div>
+            <h1 class="text-xl font-bold text-gray-900">{{ titulo }}</h1>
+            {% if subtitulo %}<p class="text-xs text-gray-400 mt-0.5">{{ subtitulo }}</p>{% endif %}
+        </div>
+    </div>
+
+    <!-- Tarjeta del formulario -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+        <form method="POST" novalidate>
+            {% csrf_token %}
+
+            <!-- Errores generales del formulario (no de campo específico) -->
+            {% if form.non_field_errors %}
+            <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+                {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Renderizar cada campo del formulario -->
+            {% for field in form %}
+            <div class="mb-5">
+
+                {% if field.field.widget.input_type == 'checkbox' %}
+                <!-- Campo tipo checkbox: etiqueta al lado -->
+                <div class="flex items-center gap-3">
+                    {{ field }}
+                    <label for="{{ field.id_for_label }}"
+                           class="text-sm font-medium text-gray-700 cursor-pointer select-none">
+                        {{ field.label }}
+                    </label>
+                </div>
+                {% else %}
+                <!-- Campo normal: etiqueta arriba, input abajo -->
+                <label for="{{ field.id_for_label }}"
+                       class="block text-sm font-medium text-gray-700 mb-1.5">
+                    {{ field.label }}
+                    {% if field.field.required %}
+                    <span class="text-red-400 ml-0.5" title="Campo obligatorio">*</span>
+                    {% endif %}
+                </label>
+                {{ field }}
+                {% endif %}
+
+                <!-- Texto de ayuda del campo -->
+                {% if field.help_text %}
+                <p class="text-xs text-gray-400 mt-1">{{ field.help_text }}</p>
+                {% endif %}
+
+                <!-- Errores de validación del campo -->
+                {% if field.errors %}
+                {% for error in field.errors %}
+                <p class="text-xs text-red-600 mt-1">⚠ {{ error }}</p>
+                {% endfor %}
+                {% endif %}
+
+            </div>
+            {% endfor %}
+
+            <!-- Botones de acción -->
+            <div class="flex items-center gap-3 pt-5 border-t border-gray-100">
+                <button type="submit"
+                        class="px-6 py-2.5 bg-blue-600 text-white text-sm font-medium
+                               rounded-lg hover:bg-blue-700 transition-colors">
+                    Guardar
+                </button>
+                <a href="{{ cancel_url }}"
+                   class="px-6 py-2.5 text-sm font-medium text-gray-600 bg-gray-100
+                          rounded-lg hover:bg-gray-200 transition-colors">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

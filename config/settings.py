@@ -31,7 +31,19 @@ INSTALLED_APPS = [
     'django.contrib.messages',     # Sistema de mensajes flash
     'django.contrib.staticfiles',  # Archivos estáticos
     'django.contrib.humanize',     # Filtros humanize para números
-    'core',                        # Nuestra app principal de finanzas
+    # Apps de dominio
+    'ingresos',
+    'gastos',
+    'deudas',
+    'cuentas_cobrar',
+    'ahorro',
+    'inversiones',
+    # Apps transversales
+    'tablero',
+    'usuarios',
+    'comun',
+    'importador',
+    'auditoria',
 ]
 
 MIDDLEWARE = [

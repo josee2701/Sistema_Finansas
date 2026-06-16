@@ -58,7 +58,7 @@ Panel de administración: **http://127.0.0.1:8000/admin**
 ## Estructura del proyecto
 
 ```
-config_personales/
+finanzas_personales/
 │
 ├── manage.py                    # Comando principal de Django
 ├── requirements.txt             # Dependencias Python

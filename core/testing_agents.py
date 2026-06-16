@@ -45,7 +45,7 @@ def _get(url: str, timeout: int = 10, seguir_redireccion: bool = True):
     else:
         opener = urllib.request.build_opener(_SinRedireccion())
 
-    req = urllib.request.Request(url, headers={"User-Agent": "configTestAgent/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "FinanzasTestAgent/1.0"})
     t0 = time.perf_counter()
     try:
         with opener.open(req, timeout=timeout) as resp:
@@ -421,7 +421,7 @@ class AgenteJefePruebas:
 
         pct = f"{ok_count/total*100:.0f}%" if total > 0 else "N/A"
 
-        return f"""Eres el Agente Jefe de un sistema de pruebas automáticas para una aplicación web de config personales (Django + Python).
+        return f"""Eres el Agente Jefe de un sistema de pruebas automáticas para una aplicación web de finanzas personales (Django + Python).
 Acabas de recibir los resultados de dos sub-agentes que trabajaron en PARALELO.
 
 ═══ RESULTADOS DEL AGENTE BACKEND ═══
